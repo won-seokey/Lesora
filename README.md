@@ -56,6 +56,7 @@ npm run dev:web
 - [RTC 비교 매트릭스·비용·선정 기준](docs/rtc-poc.md)
 - [자동 녹화·저장·재시도 설계](docs/recording.md)
 - [테스트 전략·현재 검증 결과](docs/testing.md)
+- [정적·동적 검증 및 CI/CD 도입 계획](docs/validation-cicd-plan.md)
 - [공식 문서와 검토 근거](docs/sources.md)
 - [PR-Agent AI 리뷰 및 API Secret 설정](docs/ai-review.md)
 

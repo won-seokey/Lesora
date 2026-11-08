@@ -48,3 +48,7 @@
 ## AI 리뷰
 
 [PR-Agent](ai-review.md)를 별도 `AI PR Review` workflow로 구성했다. 기본 dry-run, 실제 실행은 Secret과 모델 Variable 설정 후 수동으로 검증한다. 검증 후 `PR_AGENT_AUTO_REVIEW=true`로 내부 비-Draft PR의 자동 리뷰를 활성화할 수 있다. Gemini/DeepSeek/OpenAI 중 한 공급자만 선택하며 자동 fallback은 사용하지 않는다. AI 리뷰는 보조 의견이고 필수 CI나 사용자의 병합 승인을 대체하지 않는다.
+
+## 검증·배포 도입 계획
+
+[검증·CI/CD 계획](validation-cicd-plan.md)에 PR/main/정기/배포 단계의 검사와 필수 gate 승격, 실패·예외, 이미지 승격·rollback을 정리했다. 현재 필수 `check`와 기존 workflow는 유지한다. 후속 구현 PR에서 lockfile/재현성 → 정적 보안 → 브라우저·이미지 동적 검사 → 관찰 후 필수 gate → staging/production 순으로 진행한다. 문서 작성만으로 보안 스캔이나 CD가 활성화된 것은 아니다.
