@@ -2,6 +2,8 @@
 
 브라우저 기반 범용 온라인 교육 플랫폼. 요구사항 기준은 [Lesora_plan.md](Lesora_plan.md)이며 원본을 유지한다.
 
+새 작업자는 [인수인계서](HANDOFF.md)에서 현재 구현 범위, 검증 결과와 다음 작업을 먼저 확인한다.
+
 ## GitHub 저장소
 
 - 공개 저장소: [won-seokey/Lesora](https://github.com/won-seokey/Lesora)
@@ -32,7 +34,7 @@ npm run dev:web
 
 `http://localhost:3000`에서 확인한다. 기본 `POC_ENABLED=false`이므로 외부 RTC 연결은 거부된다. 실제 서비스 사용량 승인을 받은 뒤 [환경 설정](docs/development.md)에 따라 키를 준비한다. SDK 키를 프론트엔드 환경변수에 넣지 않는다.
 
-현재 작업 환경에서는 npm 레지스트리 DNS 접근 제한으로 의존성 설치가 실패했다. 따라서 웹/API 실행·전체 빌드·SDK 동작을 확인한 상태가 아니다. lockfile은 네트워크 가능한 환경에서 처음 설치한 뒤 생성·검토해야 한다. [검증 결과](docs/testing.md)에 실행 가능/불가능 항목을 구분했다.
+초기 로컬 설치는 npm 레지스트리 DNS 제한으로 실패했다. 이후 GitHub CI에서 전체 빌드와 HTTP 테스트가 통과했다. 실제 SDK 통화와 녹화는 미검증이다. lockfile은 네트워크 가능한 환경에서 처음 설치한 뒤 생성·검토해야 한다. [검증 결과](docs/testing.md)에 실행 가능/불가능 항목을 구분했다.
 
 ## 개발 명령
 
