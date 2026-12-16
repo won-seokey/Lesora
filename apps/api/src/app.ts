@@ -42,6 +42,9 @@ export function createApp(env: Environment = process.env) {
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 413) {
       res.status(413).json({ error: 'BODY_TOO_LARGE' }); return;
     }
+    if (typeof error === 'object' && error !== null && 'status' in error && error.status === 415) {
+      res.status(415).json({ error: 'UNSUPPORTED_MEDIA_TYPE' }); return;
+    }
     // Never serialize SDK errors: they can contain credentials or signed URLs.
     res.status(500).json({ error: 'INTERNAL_ERROR' });
   };

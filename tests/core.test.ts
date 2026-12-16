@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { authorize, parseJoin, zoomToken } from '../packages/core/src/poc.ts';
+import { selectCameras } from '../apps/web/src/rtc/cameras.ts';
 import { transitionRecording, usageTotal } from '../packages/core/src/recording.ts';
 const env = { POC_ENABLED: 'true', POC_TEACHER_KEY: 't'.repeat(32), POC_STUDENT_KEY: 's'.repeat(32), ZOOM_VIDEO_SDK_KEY: 'test-key', ZOOM_VIDEO_SDK_SECRET: 'test-secret' };
 test('external access is disabled by default', () => assert.throws(() => authorize(undefined, {}), /POC_DISABLED/));
@@ -49,4 +50,9 @@ test('duplicate state is idempotent, late states cannot regress ready', () => {
 test('plan sample usage accounts for all participants and recording outputs', () => {
   assert.deepEqual(usageTotal([{lessons:20,minutes:60,participants:2,outputs:1},{lessons:12,minutes:90,participants:6,outputs:1}]), {participantMinutes:8880,recordingMinutes:2280});
   assert.throws(() => usageTotal([{lessons:1,minutes:-1,participants:2,outputs:1}]));
+});
+test('muted cameras do not consume the remote camera budget', () => {
+  const cameras = [{ id:'a',isMuted:true },{ id:'b',isMuted:true },{ id:'c',isMuted:false },{ id:'d',isMuted:false },{ id:'e',isMuted:false }];
+  assert.deepEqual([...selectCameras(cameras, false)].map(c => c.id), ['c','d']);
+  assert.equal(selectCameras(cameras, true).size, 0);
 });

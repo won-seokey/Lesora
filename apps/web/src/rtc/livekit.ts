@@ -1,5 +1,6 @@
 import { Room, RoomEvent, Track, VideoPresets } from 'livekit-client';
 import type { RemoteTrack, RemoteParticipant, RemoteTrackPublication } from 'livekit-client';
+import { selectCameras } from './cameras';
 import type { Credentials, Hooks, RtcSession } from './types';
 export function createLiveKit(hooks: Hooks): RtcSession {
   const room = new Room({ adaptiveStream: true, dynacast: true,
@@ -24,15 +25,11 @@ export function createLiveKit(hooks: Hooks): RtcSession {
     void el.play().catch(() => hooks.event('playback-blocked', '오디오 재생 허용 버튼을 눌러 주세요'));
   }
   function subscriptions() {
-    // At most two remote cameras; screen share and audio never count against this budget.
-    let cameras = 0;
-    for (const participant of room.remoteParticipants.values()) {
-      for (const publication of participant.trackPublications.values()) {
-        const camera = publication.source === Track.Source.Camera;
-        const wanted = !camera || (!priority && cameras++ < 2);
-        publication.setSubscribed(wanted);
-      }
-    }
+    // At most two active remote cameras; screen share and audio never count against this budget.
+    const publications = [...room.remoteParticipants.values()].flatMap(participant => [...participant.trackPublications.values()]);
+    const isCamera = (publication: RemoteTrackPublication) => publication.source === Track.Source.Camera;
+    const cameras = selectCameras(publications.filter(isCamera), priority);
+    for (const publication of publications) publication.setSubscribed(!isCamera(publication) || cameras.has(publication));
     snapshot();
   }
   room.on(RoomEvent.TrackSubscribed, attach);
@@ -47,8 +44,8 @@ export function createLiveKit(hooks: Hooks): RtcSession {
   room.on(RoomEvent.Reconnected, () => { hooks.event('reconnected'); subscriptions(); });
   room.on(RoomEvent.LocalTrackPublished, snapshot);
   room.on(RoomEvent.LocalTrackUnpublished, snapshot);
-  room.on(RoomEvent.TrackMuted, snapshot);
-  room.on(RoomEvent.TrackUnmuted, snapshot);
+  room.on(RoomEvent.TrackMuted, subscriptions);
+  room.on(RoomEvent.TrackUnmuted, subscriptions);
   room.on(RoomEvent.Disconnected, () => {
     snapshot();
     if (!closing) hooks.event('disconnected', '자동 복구 종료; 나가기 후 재입장');

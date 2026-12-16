@@ -62,6 +62,13 @@ export function createZoom(hooks: Hooks): RtcSession {
   client.on('peer-video-state-change', onUsers);
   client.on('active-share-change', onShare);
   client.on('passively-stop-share', onLocalShare);
+  function unsubscribe() {
+    client.off('connection-change', onConnection);
+    client.off('user-added', onUsers); client.off('user-removed', onUsers); client.off('user-updated', onUsers);
+    client.off('peer-video-state-change', onUsers);
+    client.off('active-share-change', onShare);
+    client.off('passively-stop-share', onLocalShare);
+  }
   return {
     async join(credentials: Credentials) {
       if (credentials.provider !== 'zoom') throw new Error('Provider mismatch');
@@ -103,7 +110,9 @@ export function createZoom(hooks: Hooks): RtcSession {
         if (sharing) await stream.stopShareScreen();
       } } finally {
         try { await client.leave(); } finally {
-          ZoomVideo.destroyClient(); hooks.media.replaceChildren(); hooks.share.replaceChildren();
+          // The SDK client is a singleton: finish teardown before a re-entry can create the next one.
+          unsubscribe(); hooks.media.replaceChildren(); hooks.share.replaceChildren();
+          await ZoomVideo.destroyClient();
         }
       }
     },

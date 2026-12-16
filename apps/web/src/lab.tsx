@@ -32,14 +32,17 @@ export default function Lab() {
     const currentEpoch = epoch.current;
     const start = performance.now();
     setStatus('연결 중');
-    const response = await fetch('/api/poc/join-token', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify({ provider, room, name }) });
+    const unreachable = (error: unknown): never => { setStatus('입장 실패'); throw error; };
+    const response = await fetch('/api/poc/join-token', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify({ provider, room, name }) }).catch(unreachable);
     if (!response.ok) { setStatus(`입장 거절 (${response.status})`); throw new Error('Token denied'); }
-    const credentials = await response.json() as Credentials;
+    const credentials = await response.json().catch(unreachable) as Credentials;
+    const create = await (provider === 'livekit'
+      ? import('./rtc/livekit').then(module => module.createLiveKit)
+      : import('./rtc/zoom').then(module => module.createZoom)).catch(unreachable);
+    // Checked after the last await before creation, so an unmounted page never opens a session.
     if (currentEpoch !== epoch.current || !media.current || !share.current) return;
     const hooks: Hooks = { media: media.current, share: share.current, event: log, snapshot: setSnapshot };
-    const instance = provider === 'livekit'
-      ? (await import('./rtc/livekit')).createLiveKit(hooks)
-      : (await import('./rtc/zoom')).createZoom(hooks);
+    const instance = create(hooks);
     session.current = instance;
     try {
       await instance.join(credentials);
