@@ -10,9 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.11.0'
-      - name: Install (lockfile bootstrap remains open)
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Install locked dependencies
+        run: npm ci
       - run: npm run check
       - name: Validate Compose
         run: |

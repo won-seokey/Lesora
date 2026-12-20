@@ -104,3 +104,14 @@ Git 자동 commit/push 정책을 AGENTS.md에 기록하고 초기 구현을 `fea
 Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` 통과: 단위 10건, HTTP 통합(하위 포함) 12건, 타입, ESLint, 빌드. API `/health`와 비활성 `/poc/status` 기대값, 웹 페이지 200과 `/api` 프록시를 확인했다. 검토된 lockfile은 아직 없으며 V-01에서 만든다.
 
 미검증: 실제 브라우저 조작, RTC 통화·재입장·장치 해제, 컨테이너 기동, 녹화, 저사양·불량망, 실제 AI 모델 리뷰.
+
+## 2026-12-20 V-01 / P0-06 의존성 재현성
+
+`package-lock.json`(v3)을 추가하고 CI·Docker의 `npm install` 대체 경로를 제거했다. 환경: macOS arm64, Node 24.11.0, npm 11.6.1.
+
+- 출처: 306개 패키지의 레지스트리 서명 검증 통과. `@tailwindcss/oxide-wasm32-wasi`에 번들된 하위 패키지 6개는 별도 URL/해시가 없고 상위 패키지 해시에 포함된다. 설치 스크립트가 있는 패키지 없음.
+- 취약점: `npm audit` 0건(실행 시점 기준).
+- 라이선스: 대부분 MIT/ISC/Apache/BSD 계열. 배포 전 확인 대상은 Next의 선택 의존성 sharp/libvips(LGPL-3.0-or-later), 개발용 lightningcss(MPL-2.0), caniuse-lite(CC-BY-4.0), Zoom Video SDK(자체 약관)다. 법적 검토가 아니며 정책 결정은 V-03에서 다룬다.
+- 유지보수: `eslint@9.39.5`에 지원 종료 경고가 있다. 상위 메이저 전환은 별도 작업이다.
+- 재현: 별도 빈 폴더의 복제본에서 `npm ci` → `npm run check`(단위 10, HTTP 12, 타입, 린트, 빌드)와 Compose 구성 검사 통과. 설치 후 lockfile 변경 없음.
+- 미검증: 로컬 Docker 데몬이 꺼져 있어 변경한 Dockerfile의 이미지 빌드·기동은 실행하지 못했다.

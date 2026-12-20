@@ -31,7 +31,7 @@ gh pr create --base main --draft --title "Change title" --body-file /path/to/pr-
 
 실제 명령의 브랜치 이름·변경 파일·본문은 작업에 맞춰 지정한다. 리뷰와 CI를 통과하고 사용자가 승인하면 squash merge한다. `main` 병합·force push·브랜치 삭제는 별도 승인 대상이며 자동 브랜치 삭제는 꺼져 있다. 자세한 흐름과 CI/CD 확장 계획은 [브랜치 전략](branching.md), 에이전트 작업 권한은 [AGENTS.md](../AGENTS.md)를 따른다.
 
-Git 인증은 로컬 keyring/GitHub CLI를 사용하고 토큰을 문서나 원격 URL에 넣지 않는다. 첫 설치 후 생성한 lockfile은 별도 검토하여 추적한다.
+Git 인증은 로컬 keyring/GitHub CLI를 사용하고 토큰을 문서나 원격 URL에 넣지 않는다. `package-lock.json`은 추적하며 변경 시 별도로 검토한다.
 
 
 ## 기본 실행
@@ -40,7 +40,7 @@ Node 24.11.0, npm 11, Docker Compose v2. 현재 개발 환경은 macOS이며 목
 
 ```sh
 cp .env.example .env
-npm install
+npm ci
 npm test
 npm run dev:api
 ```
@@ -49,7 +49,7 @@ npm run dev:api
 
 실제 PoC 외부 연결을 하지 않고도 문서·단위 테스트·UI 초기 화면·API disabled 응답을 검증할 수 있다. 이번 실행 환경에서는 dependency 설치 실패로 UI/API 실행은 검증하지 못했다.
 
-첫 성공 설치 후 `package-lock.json`을 검토하고 다음 설치는 `npm ci`를 사용한다. 현재 lockfile이 없어 Docker/CI는 임시로 `npm install` fallback을 사용한다. 이 상태를 재현 가능한 운영 배포로 간주하지 않는다. 전이 의존성 라이선스/보안 감사 후 lockfile을 관리하고 fallback을 제거한다.
+설치는 로컬·CI·Docker 모두 `npm ci`를 사용한다. 의존성을 바꿀 때만 `npm install`로 `package-lock.json`을 갱신하고 출처·버전·취약점·라이선스 변경을 검토한다. lockfile은 npm 의존성만 고정하며 컨테이너 기본 이미지와 Zoom이 실행 중 받는 자산은 고정하지 않는다.
 
 ## 환경변수
 
