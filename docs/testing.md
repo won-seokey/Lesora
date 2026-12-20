@@ -114,4 +114,5 @@ Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` �
 - 라이선스: 대부분 MIT/ISC/Apache/BSD 계열. 배포 전 확인 대상은 Next의 선택 의존성 sharp/libvips(LGPL-3.0-or-later), 개발용 lightningcss(MPL-2.0), caniuse-lite(CC-BY-4.0), Zoom Video SDK(자체 약관)다. 법적 검토가 아니며 정책 결정은 V-03에서 다룬다.
 - 유지보수: `eslint@9.39.5`에 지원 종료 경고가 있다. 상위 메이저 전환은 별도 작업이다.
 - 재현: 별도 빈 폴더의 복제본에서 `npm ci` → `npm run check`(단위 10, HTTP 12, 타입, 린트, 빌드)와 Compose 구성 검사 통과. 설치 후 lockfile 변경 없음.
-- 미검증: 로컬 Docker 데몬이 꺼져 있어 변경한 Dockerfile의 이미지 빌드·기동은 실행하지 못했다.
+- 컨테이너: 새 복제본에서 api/web 이미지 빌드(`npm ci`) 성공. Docker 29.1.2 linux/arm64에서 db·api healthy, 웹 페이지 200, 웹 → API 프록시, 기본 비활성 토큰 요청 403, api의 비루트 실행과 `.env` 미포함을 확인했다.
+- 미검증: amd64(목표 미니PC)에서의 이미지 빌드·기동, 이미지 취약점 스캔, 실제 브라우저 조작과 RTC.
