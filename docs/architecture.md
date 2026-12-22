@@ -23,7 +23,7 @@
 | 배포 | npm workspaces + Docker Compose | Turborepo/Redis/Kubernetes 없이 web/api/db. 녹화 인코딩은 공급자 관리형. |
 | 공동 편집 | Monaco/Yjs/Hocuspocus, Phase 3 | 코딩 워크스페이스에서만 로드. ShareDB는 계획서 7.5절의 조건부 대안이며 현재 우선안과 의존성은 교체하지 않음. |
 
-Next/React/Express/Tailwind/TypeScript는 MIT 계열, LiveKit JS SDK는 Apache-2.0, PostgreSQL은 PostgreSQL License, Caddy는 Apache-2.0을 기준으로 검토한다. Zoom SDK는 MIT 대체재가 아니라 배포 패키지의 LICENSE 및 서비스 약관 적용 대상이다. 의존성 설치 후 전이 의존성까지 라이선스·취약점 목록을 재검토한다. 최신 공식 문서는 지속적으로 바뀌므로 버전 핀과 검증 결과를 함께 유지한다. 현재 네트워크 제한으로 lockfile과 실제 설치 패키지 라이선스 검증은 미완료다.
+Next/React/Express/Tailwind/TypeScript는 MIT 계열, LiveKit JS SDK는 Apache-2.0, PostgreSQL은 PostgreSQL License, Caddy는 Apache-2.0을 기준으로 검토한다. Zoom SDK는 MIT 대체재가 아니라 배포 패키지의 LICENSE 및 서비스 약관 적용 대상이다. 의존성 설치 후 전이 의존성까지 라이선스·취약점 목록을 재검토한다. 최신 공식 문서는 지속적으로 바뀌므로 버전 핀과 검증 결과를 함께 유지한다. lockfile 기준 라이선스 목록은 [V-01 기록](testing.md)에 있으며 배포 시 의무 검토는 V-03에서 이어간다.
 
 ## 배치 구조
 

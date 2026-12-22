@@ -21,7 +21,7 @@ Node.js 24.11.0과 npm, 의존성을 받을 수 있는 네트워크가 필요하
 
 ```sh
 cp .env.example .env
-npm install
+npm ci
 npm test
 npm run dev:api
 ```
@@ -34,7 +34,7 @@ npm run dev:web
 
 `http://localhost:3000`에서 확인한다. 기본 `POC_ENABLED=false`이므로 외부 RTC 연결은 거부된다. 실제 서비스 사용량 승인을 받은 뒤 [환경 설정](docs/development.md)에 따라 키를 준비한다. SDK 키를 프론트엔드 환경변수에 넣지 않는다.
 
-초기 로컬 설치는 npm 레지스트리 DNS 제한으로 실패했다. 이후 GitHub CI에서 전체 빌드와 HTTP 테스트가 통과했다. 실제 SDK 통화와 녹화는 미검증이다. lockfile은 네트워크 가능한 환경에서 처음 설치한 뒤 생성·검토해야 한다. [검증 결과](docs/testing.md)에 실행 가능/불가능 항목을 구분했다.
+초기 로컬 설치는 npm 레지스트리 DNS 제한으로 실패했다. 이후 GitHub CI에서 전체 빌드와 HTTP 테스트가 통과했다. 실제 SDK 통화와 녹화는 미검증이다. 의존성은 `package-lock.json`으로 고정하며 `npm ci`로 설치한다. [검증 결과](docs/testing.md)에 실행 가능/불가능 항목을 구분했다.
 
 ## 개발 명령
 

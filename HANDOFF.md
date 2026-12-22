@@ -22,6 +22,8 @@ git diff --stat origin/main...origin/feat/phase0-bootstrap
 - 지적 사항은 파일·행·재현 조건·영향·검증 결과와 함께 남긴다. 수정 후 관련 테스트와 최신 필수 `check`, 미해결 대화를 확인한다. 리뷰와 사용자 승인이 끝나기 전에는 병합하지 않는다. PR이 닫혔지만 병합되지 않았다면 폐기 사유를 먼저 확인한다.
 - 병합 후 첫 별도 작업은 V-01/P0-06이다. 예를 들어 `git fetch origin && git switch -c chore/reproducible-install origin/main`으로 시작한다. AI 키 등록이나 유료 RTC 계정 없이 진행할 수 있다.
 
+**2026-12-20 갱신:** PR #1은 사용자 승인 후 `3773e79`로 squash 병합됐다. V-01/P0-06은 `chore/reproducible-install`에서 구현했으며 이 PR의 병합 상태를 먼저 확인한다. 다음 별도 작업은 V-02다. 위 1절의 PR #1 절차는 이력이다.
+
 **2026-12-16 갱신:** 위 전체 코드 리뷰와 1차 수정을 마쳤다. [리뷰 기록](docs/testing.md)의 남은 지적 RV-01~04를 확인한다. 다음 단계는 최신 `check` 확인 → 사용자 병합 승인 → V-01/P0-06이다. RV-03은 P0-07 전에, RV-01은 외부 PC 시험·공개 노출 전에 처리한다.
 
 ## 2. 제품과 설계 판단
@@ -54,7 +56,7 @@ node -v
 npm -v
 test -f .env || cp .env.example .env
 npm test
-if test -f package-lock.json; then npm ci; else npm install; fi
+npm ci
 npm run check
 docker compose --profile app config --quiet
 npm run dev:api
@@ -69,7 +71,7 @@ curl -fsS http://localhost:3000/api/poc/status
 
 기대값은 각각 `{"status":"ok","phase":0,"persistence":false}`, `{"enabled":false,"recording":"not-implemented"}`다. DB readiness를 뜻하지 않는다. 웹은 http://localhost:3000 이다. Docker로 대체하려면 호스트 dev 서버를 먼저 종료하고 `docker compose --profile app up --build`를 사용한다. DB만 필요하면 `docker compose up -d db`를 쓴다.
 
-기준 커밋에는 lockfile이 없다. 최초 install이 만든 파일은 V-01에서 의존성 출처·버전·변경 범위를 검토한 뒤 포함한다. 일반 문서 변경에 섞지 않는다. V-01 완료 조건은 깨끗한 환경에서 npm ci와 전체 check가 통과하고 CI의 install 대체 경로가 제거되는 것이다.
+lockfile은 V-01에서 추가했고 CI·Docker의 install 대체 경로를 제거했다. 의존성 변경은 일반 문서 변경에 섞지 않는다. 근거는 [V-01 기록](docs/testing.md)에 있다.
 
 ## 5. 검증 근거와 공백
 
@@ -81,7 +83,7 @@ curl -fsS http://localhost:3000/api/poc/status
 
 ### Phase 0 제품 검증
 
-P0-01~05는 설계·코드·시험 양식 작성까지 완료했다. P0-06은 V-01과 함께 처리한다. 이후 [비교 절차](docs/rtc-poc.md)와 [측정표](docs/results/rtc-trials.csv)를 사용한다.
+P0-01~05는 설계·코드·시험 양식 작성까지 완료했다. P0-06은 V-01에서 처리했다. 이후 [비교 절차](docs/rtc-poc.md)와 [측정표](docs/results/rtc-trials.csv)를 사용한다.
 
 1. **P0-07** 사용량 승인 후 두 공급자 각각 강사와 학생이 같은 방에서 서로 다른 이름과 역할키로 접속한다. 양방향 음성·영상·공유, 권한 거부, 재입장, 퇴장 후 장치 해제를 확인한다. 서버 설정은 서로 다른 `POC_TEACHER_KEY`와 `POC_STUDENT_KEY`, `POC_ROOM`, 공급자별 `LIVEKIT_URL`(wss)·`LIVEKIT_API_KEY`·`LIVEKIT_API_SECRET` 또는 `ZOOM_VIDEO_SDK_KEY`·`ZOOM_VIDEO_SDK_SECRET`이다. 승인된 격리 환경에서만 PoC를 켠다.
 2. **P0-09/10** 양쪽 모두 동의 확인 → 수업 시작과 녹화 요청 연결 → 시작 확인·실패 감지 → 종료 → 서명 검증 웹훅 → 비공개 저장 → 파일 무결성·메타데이터 검증 → 실제 권한별 재생을 구현하고 시험한다. 계정 자동 시작과 서버 명령을 구분한다. 중복·역순·유실 이벤트, 인코딩 실패, 분할 파일, 이관 재시도와 상태 재조회를 재현한다.
@@ -90,7 +92,7 @@ P0-01~05는 설계·코드·시험 양식 작성까지 완료했다. P0-06은 V-
 
 ### 검증 자동화와 AI 리뷰
 
-[CI/CD 계획](docs/validation-cicd-plan.md)의 QA-01~09는 계획 작성 완료이며 **V-01~12 구현은 대기 중**이다.
+[CI/CD 계획](docs/validation-cicd-plan.md)의 QA-01~09는 계획 작성 완료이며 **V-01은 구현했고 V-02~12는 대기 중**이다.
 
 | 작업 | 실행 순서와 목표 |
 |---|---|

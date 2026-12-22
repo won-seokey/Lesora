@@ -1,8 +1,7 @@
 FROM node:24.11.0-bookworm-slim AS base
 WORKDIR /app
 COPY . .
-# Once a reviewed package-lock.json exists, use npm ci everywhere.
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN npm ci
 FROM base AS api
 USER node
 CMD ["node", "apps/api/src/index.ts"]
