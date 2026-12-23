@@ -116,3 +116,18 @@ Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` �
 - 재현: 별도 빈 폴더의 복제본에서 `npm ci` → `npm run check`(단위 10, HTTP 12, 타입, 린트, 빌드)와 Compose 구성 검사 통과. 설치 후 lockfile 변경 없음.
 - 컨테이너: 새 복제본에서 api/web 이미지 빌드(`npm ci`) 성공. Docker 29.1.2 linux/arm64에서 db·api healthy, 웹 페이지 200, 웹 → API 프록시, 기본 비활성 토큰 요청 403, api의 비루트 실행과 `.env` 미포함을 확인했다.
 - 미검증: amd64(목표 미니PC)에서의 이미지 빌드·기동, 이미지 취약점 스캔, 실제 브라우저 조작과 RTC.
+
+## 2026-12-23 V-02 CI 이벤트·Action 고정·actionlint
+
+- `Checks`는 main 대상 PR, main push, 수동 실행에서만 동작한다. 같은 PR의 이전 실행은 취소하고 main 커밋은 각각 검사한다. 시간 제한은 `check` 10분, `workflow-lint` 5분이다. 필수 검사가 결과 없이 대기하지 않도록 paths 필터를 두지 않았다.
+- Action을 커밋 SHA로 고정했다: checkout v7.0.1, setup-node v7.2.0, github-script v9.0.0. 이전 checkout/setup-node v4와 github-script v7은 지원 종료된 Node 20 대상이라 Node 24 버전으로 올렸다. checkout 토큰은 작업 폴더에 남기지 않는다.
+- actionlint 1.7.12는 SHA-256을 확인한 공식 바이너리로 실행한다. 별도 `workflow-lint` job이며 아직 필수 검사가 아니다(승격은 V-07).
+
+| 시나리오 (PR #3) | 실제 결과 |
+|---|---|
+| PR 없는 기능 브랜치 push | 실행 0건 |
+| 검사 중 같은 PR에 새 push | 이전 `Checks` 실행 cancelled, 새 실행 진행 |
+| 의도적으로 실패하는 테스트 | `check` 실패, 병합 상태 BLOCKED |
+| 정의되지 않은 step을 참조하는 workflow | `workflow-lint` 실패로 탐지 |
+
+시험용 실패 파일은 확인 후 제거했다. 미검증: 변경된 workflow의 main push·수동 실행은 병합 후 확인한다. PR-Agent의 실제 모델 호출은 실행하지 않았다. Action SHA 자동 업데이트는 도입하지 않았다.

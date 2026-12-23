@@ -22,6 +22,8 @@ git diff --stat origin/main...origin/feat/phase0-bootstrap
 - 지적 사항은 파일·행·재현 조건·영향·검증 결과와 함께 남긴다. 수정 후 관련 테스트와 최신 필수 `check`, 미해결 대화를 확인한다. 리뷰와 사용자 승인이 끝나기 전에는 병합하지 않는다. PR이 닫혔지만 병합되지 않았다면 폐기 사유를 먼저 확인한다.
 - 병합 후 첫 별도 작업은 V-01/P0-06이다. 예를 들어 `git fetch origin && git switch -c chore/reproducible-install origin/main`으로 시작한다. AI 키 등록이나 유료 RTC 계정 없이 진행할 수 있다.
 
+**2026-12-23 갱신:** V-01은 PR #2(`8fc379a`)로 병합됐다. V-02는 PR #3(`ci/workflow-hardening`)에서 구현했으며 병합 상태를 먼저 확인한다. 다음 별도 작업은 V-03이다.
+
 **2026-12-20 갱신:** PR #1은 사용자 승인 후 `3773e79`로 squash 병합됐다. V-01/P0-06은 `chore/reproducible-install`에서 구현했으며 이 PR의 병합 상태를 먼저 확인한다. 다음 별도 작업은 V-02다. 위 1절의 PR #1 절차는 이력이다.
 
 **2026-12-16 갱신:** 위 전체 코드 리뷰와 1차 수정을 마쳤다. [리뷰 기록](docs/testing.md)의 남은 지적 RV-01~04를 확인한다. 다음 단계는 최신 `check` 확인 → 사용자 병합 승인 → V-01/P0-06이다. RV-03은 P0-07 전에, RV-01은 외부 PC 시험·공개 노출 전에 처리한다.
@@ -76,7 +78,7 @@ lockfile은 V-01에서 추가했고 CI·Docker의 install 대체 경로를 제�
 ## 5. 검증 근거와 공백
 
 - 2026-11-08 `1c9d873`의 GitHub [push 검사](https://github.com/won-seokey/Lesora/actions/runs/42478890094), [PR 검사](https://github.com/won-seokey/Lesora/actions/runs/42478895183), [AI 사전 검사](https://github.com/won-seokey/Lesora/actions/runs/42478895159)가 성공했다. 이후 커밋은 각 SHA에서 다시 확인한다.
-- `.github/workflows/check.yml`은 push와 PR에서 Ubuntu 러너로 단위 → HTTP 통합 → 타입 → ESLint → 빌드 및 Compose 구성 검사를 수행한다. 과거 로컬 npm DNS 실패는 [시험 이력](docs/testing.md)에 남아 있다. 2026-12-16 인수인계 때 로컬 `npm test` 9건 통과. 컨테이너 기동·실제 브라우저 통화·배포 성공은 이 결과로 판단할 수 없다.
+- `.github/workflows/check.yml`은 main 대상 PR과 main push에서 Ubuntu 러너로 단위 → HTTP 통합 → 타입 → ESLint → 빌드 및 Compose 구성 검사를 수행한다. 과거 로컬 npm DNS 실패는 [시험 이력](docs/testing.md)에 남아 있다. 2026-12-16 인수인계 때 로컬 `npm test` 9건 통과. 컨테이너 기동·실제 브라우저 통화·배포 성공은 이 결과로 판단할 수 없다.
 - 실제 RTC, 녹화·웹훅·재생, DB 저장, 사용자 인증, 다중 브라우저·저사양·불량망, 실제 모델 리뷰는 검증되지 않았다. 품질 수치나 공급자 우열을 추정하지 않는다.
 
 ## 6. 남은 작업과 완료 순서
@@ -92,7 +94,7 @@ P0-01~05는 설계·코드·시험 양식 작성까지 완료했다. P0-06은 V-
 
 ### 검증 자동화와 AI 리뷰
 
-[CI/CD 계획](docs/validation-cicd-plan.md)의 QA-01~09는 계획 작성 완료이며 **V-01은 구현했고 V-02~12는 대기 중**이다.
+[CI/CD 계획](docs/validation-cicd-plan.md)의 QA-01~09는 계획 작성 완료이며 **V-01~02는 구현했고 V-03~12는 대기 중**이다.
 
 | 작업 | 실행 순서와 목표 |
 |---|---|
