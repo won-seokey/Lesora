@@ -37,7 +37,7 @@
 
 후속 단계:
 
-1. 의존성 lockfile을 고정하고 `npm ci`로 통일한다. CI 소요 시간/중복 push·PR 실행을 최적화한다.
+1. 의존성 lockfile을 고정하고 `npm ci`로 통일한다. CI는 main 대상 PR과 main push에서만 실행하고 같은 PR의 이전 실행은 취소한다(V-01/V-02 구현). PR이 없는 기능 브랜치 push는 검사하지 않으므로 PR을 만들어 확인한다.
 2. PR에는 읽기 전용 권한을 유지하고 외부 PR에 배포 비밀정보를 전달하지 않는다.
 3. main 병합 후 버전이 고정된 Docker 이미지를 빌드·보관한다.
 4. staging 배포와 health/smoke 검사, DB migration의 호환성·복구 절차를 추가한다.
