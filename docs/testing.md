@@ -181,6 +181,10 @@ Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` �
 
 시험용 파일은 확인 후 제거했다. 로컬에서는 테스트·문서·예제 폴더의 가짜 GitHub 토큰이 기본 설정에서 누락되고 현재 설정에서 탐지됨을 확인했다.
 
-기준선: 기존 코드의 CodeQL 지적 0건, 비밀정보 0건, HIGH/CRITICAL 설정 문제 0건. LOW 1건(`infra/Dockerfile`의 HEALTHCHECK 없음)은 V-06에서 다룬다.
+PR의 CodeQL은 변경된 범위의 지적만 표시한다. 기존 코드의 기준선은 브랜치에서 수동 실행한 전체 분석으로 확인했다.
+
+- `js/missing-rate-limiting`(high) 1건, `apps/api/src/app.ts`의 토큰 발급 경로: **오탐으로 판단했다.** 바로 앞의 자체 요청 제한(1분 30회)을 CodeQL이 인식하지 못한다. 31번째 요청의 429는 HTTP 통합 테스트로 확인한다. 이 제한의 별도 결함은 RV-01에 있다. GitHub 경고를 숨기거나 규칙을 끄지 않았으며, 병합 후 main에 열린 경고로 보인다. 닫기는 사용자 결정으로 남긴다.
+
+그 외 기준선: 비밀정보 0건, HIGH/CRITICAL 설정 문제 0건. LOW 1건(`infra/Dockerfile`의 HEALTHCHECK 없음)은 V-06에서 다룬다.
 
 한계: Trivy는 Compose 파일을 설정 검사 대상으로 인식하지 않았다. Git 이력은 Trivy가 아닌 GitHub secret scanning 범위다. 탐지 0건이 비밀정보나 취약점이 없음을 보장하지 않는다. CodeQL은 자체 약관이 적용되며 비공개 전환 시 사용 조건을 재검토한다. 미검증: 변경된 workflow의 main push·주간 실행(병합 후).
