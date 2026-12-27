@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "build": "npm run build --workspaces --if-present",
     "check": "npm test && npm run test:api && npm run typecheck && npm run lint && npm run build",
+    "check:licenses": "node scripts/check-licenses.ts",
     "test:api": "node --test tests/integration/*.test.ts"
   },
   "devDependencies": {
