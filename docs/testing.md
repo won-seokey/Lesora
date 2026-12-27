@@ -130,4 +130,36 @@ Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` �
 | 의도적으로 실패하는 테스트 | `check` 실패, 병합 상태 BLOCKED |
 | 정의되지 않은 step을 참조하는 workflow | `workflow-lint` 실패로 탐지 |
 
-시험용 실패 파일은 확인 후 제거했다. 미검증: 변경된 workflow의 main push·수동 실행은 병합 후 확인한다. PR-Agent의 실제 모델 호출은 실행하지 않았다. Action SHA 자동 업데이트는 도입하지 않았다.
+시험용 실패 파일은 확인 후 제거했다. 병합 후 main push 실행 성공을 확인했다(`a590929`). 미검증: 수동 실행. PR-Agent의 실제 모델 호출은 실행하지 않았다. Action SHA 자동 업데이트는 도입하지 않았다.
+
+## 2026-12-27 V-03 의존성 취약점·라이선스
+
+`Security` workflow를 추가했다. main 대상 PR, main push, 매주 월요일 03:17 KST, 수동 실행에서 동작한다. 아직 필수 검사가 아니다(승격은 V-07).
+
+- `dependency-audit`: lockfile 전체의 라이선스 정책, high/critical 취약점(`npm audit`), 레지스트리 서명을 검사한다.
+- `dependency-review`: PR이 추가·변경한 의존성의 high/critical 취약점을 검사한다. 저장소의 Dependency graph가 켜져 있어야 하며 2026-12-27 사용자가 활성화했다. 꺼져 있으면 통과가 아니라 실패로 표시된다.
+
+### 라이선스 정책 초안
+
+기준은 `scripts/license-policy.ts`이며 로컬에서는 `npm run check:licenses`로 확인한다. 기술적 점검이고 법적 검토가 아니다. 정책은 사용자 검토·병합 승인으로 확정한다.
+
+- 허용: MIT, ISC, 0BSD, BSD-2/3-Clause, Apache-2.0, BlueOak-1.0.0, Python-2.0.
+- 그 외와 라이선스 미표기는 실패한다. 예외는 패키지와 라이선스 문자열이 모두 일치할 때만 인정한다.
+
+| 예외 | 라이선스 | 근거와 남은 조건 |
+|---|---|---|
+| `@zoom/videosdk` | 자체 약관 | RTC 후보. 채택 시 약관·요금 검토 |
+| `@img/sharp-*` (libvips 포함) | LGPL-3.0-or-later 포함 | Next.js 선택 의존성, 수정 없이 사용. 이미지 외부 배포(V-06/V-10) 전 고지·의무 검토 |
+| `lightningcss*` | MPL-2.0 | Tailwind 빌드 도구, 수정 없음. 개발 의존성일 때만 허용 |
+| `caniuse-lite` | CC-BY-4.0 | Next.js가 쓰는 브라우저 데이터. 배포 시 출처 표시 |
+
+### 검사 결과 (macOS arm64, Node 24.11.0)
+
+- 패키지 306개: 정책 위반 0건, 예외 28건. `npm audit` 0건이므로 기존 취약점 부채와 예외는 없다.
+- 이 환경에 설치된 255개 패키지의 서명 검증 통과.
+- 취약 fixture `lodash@4.17.20`(저장소 밖 임시 폴더): `npm audit --audit-level=high`가 종료 코드 1로 탐지.
+- 같은 fixture를 PR #4에 임시 커밋(`8269a76`): CI의 `dependency-audit`과 `dependency-review`가 각각 실패로 탐지. 확인 후 제거했다. 필수 검사가 아니므로 이 실패만으로 병합이 차단되지는 않는다.
+- 허용하지 않은 라이선스(AGPL)를 넣은 임시 lockfile: `check:licenses`가 종료 코드 1로 탐지.
+- `npm run check`(단위 13, HTTP 12, 타입, 린트, 빌드)와 actionlint 통과.
+- 비용: 공개 저장소의 표준 러너와 Dependency graph/Review는 무료 범위로 계획했다. 비공개 전환 시 재검토한다.
+- 미검증: main push·주간·수동 실행(병합 후), 컨테이너 이미지의 OS 패키지 취약점(V-06).
