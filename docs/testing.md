@@ -130,7 +130,7 @@ Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` �
 | 의도적으로 실패하는 테스트 | `check` 실패, 병합 상태 BLOCKED |
 | 정의되지 않은 step을 참조하는 workflow | `workflow-lint` 실패로 탐지 |
 
-시험용 실패 파일은 확인 후 제거했다. 병합 후 main push 실행 성공을 확인했다(`a590929`). 미검증: 수동 실행. PR-Agent의 실제 모델 호출은 실행하지 않았다. Action SHA 자동 업데이트는 도입하지 않았다.
+시험용 실패 파일은 확인 후 제거했다. 병합 후 main push(`a590929`)와 수동 실행 성공을 확인했다. PR-Agent의 실제 모델 호출은 실행하지 않았다. Action SHA 자동 업데이트는 도입하지 않았다.
 
 ## 2026-12-27 V-03 의존성 취약점·라이선스
 
@@ -162,4 +162,29 @@ Node 24.11.0 로컬에서 `npm install --no-package-lock` 후 `npm run check` �
 - 허용하지 않은 라이선스(AGPL)를 넣은 임시 lockfile: `check:licenses`가 종료 코드 1로 탐지.
 - `npm run check`(단위 13, HTTP 12, 타입, 린트, 빌드)와 actionlint 통과.
 - 비용: 공개 저장소의 표준 러너와 Dependency graph/Review는 무료 범위로 계획했다. 비공개 전환 시 재검토한다.
-- 미검증: main push·주간·수동 실행(병합 후), 컨테이너 이미지의 OS 패키지 취약점(V-06).
+- 병합 후 main push(`da850f9`)와 수동 실행 성공을 확인했다. 미검증: 주간 실행, 컨테이너 이미지의 OS 패키지 취약점(V-06).
+
+## 2026-12-27 V-04 코드·비밀정보·설정 검사
+
+`Security` workflow에 두 job을 추가했다. 아직 필수 검사가 아니다(승격은 V-07).
+
+- `codeql`: JavaScript/TypeScript와 GitHub Actions workflow를 기본 쿼리로 분석한다. 이 job에만 `security-events: write`를 준다. **job 성공은 분석 완료만 뜻한다.** 새 high/critical 지적은 별도 `CodeQL` 검사의 실패로 표시되므로 V-07에서는 `CodeQL` 결과를 기준으로 삼는다.
+- `trivy`: SHA-256을 확인한 공식 바이너리 0.77.0으로 커밋된 파일을 검사한다. 비밀정보는 모든 등급, 설정은 HIGH/CRITICAL에서 실패한다. 고정한 버전에 내장된 설정 규칙만 사용한다.
+- `trivy-secret.yaml`: Trivy가 기본으로 건너뛰는 테스트·예제·Markdown도 검사하고, LiveKit·Zoom·PoC 키 이름에 실제 길이의 값이 들어간 경우를 찾는다.
+- 과거 Trivy 공급망 침해(GHSA-69fq-xp46-6x23)를 고려해 Action 대신 CLI를 쓰고, 배포 파일의 GitHub attestation을 로컬에서 확인했다.
+
+| 시나리오 (PR #5 임시 커밋) | 실제 결과 |
+|---|---|
+| 요청 값을 셸 명령에 넣는 API 코드 | `codeql` job은 성공, `CodeQL` 검사는 실패(critical 1, high 1) |
+| 무작위 가짜 LiveKit secret | `trivy` 실패, 로그에서 값 가림 |
+| root로 실행하는 Dockerfile | `trivy` 실패(HIGH) |
+
+시험용 파일은 확인 후 제거했다. 로컬에서는 테스트·문서·예제 폴더의 가짜 GitHub 토큰이 기본 설정에서 누락되고 현재 설정에서 탐지됨을 확인했다.
+
+PR의 CodeQL은 변경된 범위의 지적만 표시한다. 기존 코드의 기준선은 브랜치에서 수동 실행한 전체 분석으로 확인했다.
+
+- `js/missing-rate-limiting`(high) 1건, `apps/api/src/app.ts`의 토큰 발급 경로: **오탐으로 판단했다.** 바로 앞의 자체 요청 제한(1분 30회)을 CodeQL이 인식하지 못한다. 31번째 요청의 429는 HTTP 통합 테스트로 확인한다. 이 제한의 별도 결함은 RV-01에 있다. GitHub 경고를 숨기거나 규칙을 끄지 않았으며, 병합 후 main에 열린 경고로 보인다. 닫기는 사용자 결정으로 남긴다.
+
+그 외 기준선: 비밀정보 0건, HIGH/CRITICAL 설정 문제 0건. LOW 1건(`infra/Dockerfile`의 HEALTHCHECK 없음)은 V-06에서 다룬다.
+
+한계: Trivy는 Compose 파일을 설정 검사 대상으로 인식하지 않았다. Git 이력은 Trivy가 아닌 GitHub secret scanning 범위다. 탐지 0건이 비밀정보나 취약점이 없음을 보장하지 않는다. CodeQL은 자체 약관이 적용되며 비공개 전환 시 사용 조건을 재검토한다. 미검증: 변경된 workflow의 main push·주간 실행(병합 후).
