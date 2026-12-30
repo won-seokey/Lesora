@@ -17,13 +17,15 @@
     "lint": "eslint .",
     "build": "npm run build --workspaces --if-present",
     "check": "npm test && npm run test:api && npm run typecheck && npm run lint && npm run build",
+    "test:e2e": "playwright test",
     "check:licenses": "node scripts/check-licenses.ts",
     "test:api": "node --test tests/integration/*.test.ts"
   },
   "devDependencies": {
-    "typescript": "~5.9.3",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.0.0",
     "eslint": "^9.39.0",
+    "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.0"
   }
 }
