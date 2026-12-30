@@ -51,7 +51,7 @@ export default function Lab() {
       log('join-complete', `provider=${provider}; elapsedMs=${Math.round(performance.now() - start)}`);
     } catch (error) {
       await instance.leave().catch(() => log('cleanup-failed')); session.current = null;
-      setStatus('입장 실패'); throw error;
+      setSnapshot(empty); setStatus('입장 실패'); throw error;
     }
   }
   async function leave() {

@@ -187,4 +187,19 @@ PR의 CodeQL은 변경된 범위의 지적만 표시한다. 기존 코드의 기
 
 그 외 기준선: 비밀정보 0건, HIGH/CRITICAL 설정 문제 0건. LOW 1건(`infra/Dockerfile`의 HEALTHCHECK 없음)은 V-06에서 다룬다.
 
-한계: Trivy는 Compose 파일을 설정 검사 대상으로 인식하지 않았다. Git 이력은 Trivy가 아닌 GitHub secret scanning 범위다. 탐지 0건이 비밀정보나 취약점이 없음을 보장하지 않는다. CodeQL은 자체 약관이 적용되며 비공개 전환 시 사용 조건을 재검토한다. 미검증: 변경된 workflow의 main push·주간 실행(병합 후).
+한계: Trivy는 Compose 파일을 설정 검사 대상으로 인식하지 않았다. Git 이력은 Trivy가 아닌 GitHub secret scanning 범위다. 탐지 0건이 비밀정보나 취약점이 없음을 보장하지 않는다. CodeQL은 자체 약관이 적용되며 비공개 전환 시 사용 조건을 재검토한다. 병합 후 main push 실행 성공을 확인했다(`2d60bbe`). 미검증: 주간 실행.
+
+## 2026-12-31 V-05 Chromium E2E
+
+`npm run test:e2e`는 프로덕션 빌드한 web(127.0.0.1:3100)과 실제 API(127.0.0.1:4100)를 띄우고 Playwright 1.66.1 Chromium으로 화면을 조작한다. 처음 한 번 `npx playwright install --no-shell chromium`이 필요하다. CI에서는 `Checks`의 `e2e` job이며 아직 필수 검사가 아니다(승격은 V-07).
+
+- 합성 키만 사용한다. LiveKit 주소는 닫힌 로컬 포트이고 외부 이름 해석을 막으며, 모든 시험에서 외부 요청 0건과 처리되지 않은 페이지 오류 0건을 확인한다.
+- 확인 범위(10건): 입장 전 버튼 상태, 공급자·입력값 전달, 401/403/503 거절, API 연결 끊김, 중복 클릭 시 요청 1건, LiveKit SDK 연결 실패 후 정리·재시도, 내보내기 내용과 접근키·토큰 미포함, 장치 권한 거부, 장치 점검 후 트랙 종료.
+- 앱에는 시험용 우회 경로를 넣지 않았다. 장치 점검은 페이지에서 만든 합성 트랙을 쓴다. macOS에서 Chromium의 가짜 마이크가 응답하지 않았기 때문이며, 실제 카메라·마이크 동작의 검증이 아니다.
+- 실패 시에만 보고서를 3일 보관한다. 토큰이 남을 수 있는 trace는 만들지 않는다.
+
+발견해 수정한 결함: LiveKit 연결 실패 후 화면에 "참가자 1명"이 남았다(`apps/web/src/lab.tsx`). 수정을 빼면 E2E가 실패하는 것을 확인했다.
+
+의존성: 새로 공개된 `minimatch` moderate 취약점(GHSA-p9q2-3w37-w9wr, 개발용 하위 의존성)을 11.0.31로 올려 해소했다. 서명과 배포 출처(provenance)를 확인했다.
+
+미검증: 입장 성공 이후의 화면(가짜로 흉내 내지 않음), Zoom SDK 연결, 실제 장치·통화, Firefox/WebKit(V-09).
